@@ -1,0 +1,44 @@
+---
+provider:
+  name: "Vijayvithal Jahagirdar"
+  title: "Senior VLSI Design Engineer"
+  address: "123 Main Street"
+  city_state: "City, State 12345"
+  email: "vijay@nekko.ai"
+  phone: "+91-XXXXXXXXXX"
+
+invoice:
+  number: "YYYY/NN"
+  date: "YYYY-MM-DD"
+  service_period: "MMM YYYY"
+  due_date: "YYYY-MM-DD"
+  net: "NET 30"
+
+client:
+  name: "Ainekko, Co."
+  dept: "Ainekko – Accounts Payable"
+  address: "100 Van Ness Avenue, unit 1504"
+  city_state: "San Francisco, CA 94102"
+  email: "billing@nekko.ai"
+
+billing:
+  currency: "$"
+  rate: 60
+  total_hours: "0h00m (0.00)"
+  amount_due: 0
+
+items:
+  - description: "Design Consultancy Services — MMM YYYY"
+    period: "MMM YYYY"
+    qty: ""
+    hsn: "998393"
+    rate: "$60/hr"
+    amount: "$0"
+
+timesheet:
+  - task: "Task Name"
+    hours: "0.000"
+
+notes: ""
+payment_info: ""
+---

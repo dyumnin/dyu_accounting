@@ -31,6 +31,8 @@ TOP_LEVEL_USAGE = """\
 usage: account --guided
        account --reconcile-account --fy <year>
        account --reconcile-upwork --fy <year> --withdrawal-date <YYYY-MM-DD> --idfc-date <YYYY-MM-DD>
+       account --invoice --time <csv> [--materials <csv>] [--deductions <csv>] [options...]
+       account --reconcile-invoice --fy <year> --number <invoice-number>
        account --infile <ledger.beancount> --fy <year> [--outdir <dir>]
 
 Modes:
@@ -40,10 +42,16 @@ Modes:
   --reconcile-upwork --fy FY   Complete an Upwork withdrawal using its matched
     --withdrawal-date D         IDFC deposit, posting the USD/INR exchange
     --idfc-date D                gain/loss
+  --invoice --time CSV         Generate a client invoice (.md/.pdf) from
+    [--materials CSV]           timesheet/materials/deductions CSVs, and
+    [--deductions CSV]          optionally --post-ar it to invoices.beancount.
+                                See INVOICE.md for the full CLI reference.
+  --reconcile-invoice --fy FY  Clear a --post-ar'd invoice's AR entry against
+    --number N                  its matching bank deposit once the client pays
   --infile FILE --fy FY        Legacy: generate reports directly from an
     [--outdir DIR]              existing ledger (requires config.json)
 
-See GUIDED_MODE.md and CSV_IMPORT.md for details.
+See GUIDED_MODE.md, CSV_IMPORT.md and INVOICE.md for details.
 """
 
 
@@ -131,6 +139,36 @@ def accounting():
             _datetime.date.fromisoformat(withdrawal_date_arg),
             _datetime.date.fromisoformat(idfc_date_arg),
         )
+        return
+
+    # Check if --invoice flag is present
+    if '--invoice' in sys.argv:
+        sys.argv.remove('--invoice')
+        from dyu_accounting.invoice import generate_invoice
+        generate_invoice(sys.argv[1:])
+        return
+
+    # Check if --reconcile-invoice flag is present
+    if '--reconcile-invoice' in sys.argv:
+        sys.argv.remove('--reconcile-invoice')
+
+        def _pop_arg(flag):
+            if flag in sys.argv:
+                idx = sys.argv.index(flag)
+                if idx + 1 < len(sys.argv):
+                    value = sys.argv[idx + 1]
+                    del sys.argv[idx:idx + 2]
+                    return value
+            return None
+
+        fy_arg = _pop_arg('--fy')
+        number_arg = _pop_arg('--number')
+        if not (fy_arg and number_arg):
+            print("Error: --reconcile-invoice requires --fy <year> --number <invoice-number>")
+            sys.exit(1)
+        from dyu_accounting.Utilities import parse_financial_year_input
+        from dyu_accounting.reconcile_invoice import reconcile_invoice
+        reconcile_invoice(parse_financial_year_input(fy_arg), number_arg)
         return
 
     # Legacy mode (backward compatible)

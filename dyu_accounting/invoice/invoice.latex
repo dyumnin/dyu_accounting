@@ -1,0 +1,172 @@
+% invoice.latex — Pandoc template for professional invoices
+% Usage: pandoc invoice.md -o invoice.pdf --template=invoice.latex --pdf-engine=xelatex
+\documentclass{article}
+% includefoot: without it, geometry's `bottom` margin only bounds the body
+% text - dyuletter.sty's fancyhdr footer (CIN/GSTIN/page number) is placed
+% an additional \footskip below that, which can push it past the physical
+% page edge entirely (observed: footer at y=816-826pt on a 792pt-tall
+% page - i.e. off-page, not just "not printed"). includefoot makes
+% geometry reserve room for the footer *inside* the stated bottom margin.
+% bottom=2cm (was 1.5cm): 1.5cm + includefoot alone left the footer
+% rendering right at the physical page edge (confirmed by rendering to an
+% image - visible, but with ~0pt clearance, not safely inside the
+% printable area on every viewer/printer). 2cm gives it real headroom.
+\usepackage[left=2cm, right=2cm, top=2cm, bottom=2cm, includefoot]{geometry}
+\usepackage{dyuletter}
+% dyuletter.sty ships this commented out (no footer rule by default);
+% re-enable it here instead of uncommenting the shared .sty, so the
+% invoice template owns its own styling.
+\renewcommand{\footrulewidth}{1pt}
+\usepackage{colortbl}
+
+\definecolor{secbg}{HTML}{3B0764}    % dark purple — section bar fill
+\definecolor{accent}{HTML}{7E22CE}   % medium purple — rules, links
+\definecolor{darkgray}{HTML}{374151}
+\definecolor{medgray}{HTML}{9CA3AF}
+\definecolor{rowA}{HTML}{F3E8FF}     % light lavender — alternate rows
+\definecolor{rowB}{HTML}{FFFFFF}     % white — alternate rows
+\definecolor{paybox}{HTML}{FAF5FF}   % very light lavender — payment box
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\renewcommand{\arraystretch}{1.15}
+
+%% Section header: full-width dark-purple bar with white text
+\newcommand{\sectionbar}[1]{%
+  \vspace{0.45em}%
+  \noindent\colorbox{secbg}{%
+    \makebox[\dimexpr\linewidth-2\fboxsep\relax][l]{%
+      \hspace{4pt}\textcolor{white}{\normalsize\bfseries #1}%
+    }%
+  }%
+  \vspace{0.15em}%
+}
+
+\begin{document}
+
+%% ── BILL TO (left) · INVOICE DETAILS (right) ────────────────────────────────
+\noindent
+\begin{minipage}[t]{0.52\linewidth}
+  \textcolor{medgray}{\tiny\bfseries BILL TO}\\[3pt]
+  \small\textbf{$client.name$}\\
+  {\footnotesize
+  $if(client.dept)$$client.dept$\\$endif$
+  $client.address$\\
+  $client.city_state$\\
+  $if(client.email)$\href{mailto:$client.email$}{$client.email$}$endif$}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{0.43\linewidth}
+  \raggedleft\footnotesize
+  \begin{tabular}[t]{@{}rl@{}}
+    Invoice No:     & \textbf{$invoice.number$} \\[1pt]
+    Invoice Date:   & $invoice.date$ \\
+    Service Period: & \textbf{$invoice.service_period$} \\
+    $if(invoice.due_date)$Due Date: & \textbf{$invoice.due_date$} \\$endif$
+    $if(invoice.net)$Terms: & $invoice.net$ \\$endif$
+    \hline
+    \textbf{Amount Due:} & \textbf{$billing.grand_total$} \\
+  \end{tabular}
+\end{minipage}
+
+\vspace{0.5em}
+{\color{accent}\rule{\linewidth}{0.6pt}}
+\vspace{0.2em}
+
+%% ── Line Items ───────────────────────────────────────────────────────────────
+\arrayrulecolor{accent}
+\rowcolors{2}{rowA}{rowB}
+\begin{tabularx}{\linewidth}{X r r r}
+  \bfseries\small Description &
+  \bfseries\small Qty         &
+  \bfseries\small Rate        &
+  \bfseries\small Amount      \\ \hline
+$for(items)$  \small $items.description$ & \small $items.qty$ & \small $items.rate$ & \small $items.amount$ \\
+$endfor$
+  \hline
+  \rowcolor{rowB}
+  \multicolumn{3}{r}{\bfseries\small Total Due} & \bfseries\small $billing.grand_total$ \\
+\end{tabularx}
+\arrayrulecolor{black}
+
+%% ── Timesheet ────────────────────────────────────────────────────────────────
+\sectionbar{Timesheet — $invoice.service_period$}
+
+\arrayrulecolor{accent}
+\rowcolors{2}{rowA}{rowB}
+\begin{tabularx}{\linewidth}{Xr}
+  \bfseries\small Task & \bfseries\small Hours \\ \hline
+$for(timesheet)$  \small $timesheet.task$ & \small $timesheet.hours$ \\
+$endfor$
+  \hline
+  \rowcolor{rowB}
+  \bfseries\small Total & \bfseries\small $billing.total_hours$ \\
+\end{tabularx}
+\arrayrulecolor{black}
+\begin{flushright}
+  \normalsize $billing.total_hours_decimal$ hrs \(\times\) $billing.currency$$billing.rate$/hr
+  = \textbf{$billing.amount_due$}
+\end{flushright}
+
+%% ── Materials ────────────────────────────────────────────────────────────────
+$if(materials_rows)$
+\sectionbar{Materials}
+
+\arrayrulecolor{accent}
+\rowcolors{2}{rowA}{rowB}
+\begin{tabularx}{\linewidth}{X r r r}
+  \bfseries\small Item       &
+  \bfseries\small Qty        &
+  \bfseries\small Unit Price &
+  \bfseries\small Amount     \\ \hline
+$for(materials_rows)$  \small $materials_rows.item$ & \small $materials_rows.qty$ & \small $materials_rows.unit_price$ & \small $materials_rows.amount$ \\
+$endfor$
+  \hline
+  \rowcolor{rowB}
+  \multicolumn{3}{r}{\bfseries\small Materials Total} & \bfseries\small $materials_total$ \\
+\end{tabularx}
+\arrayrulecolor{black}
+$endif$
+
+%% ── Deductions ───────────────────────────────────────────────────────────────
+$if(deductions_rows)$
+\sectionbar{Deductions / Credits}
+
+\arrayrulecolor{accent}
+\rowcolors{2}{rowA}{rowB}
+\begin{tabularx}{\linewidth}{X r}
+  \bfseries\small Item   &
+  \bfseries\small Amount \\ \hline
+$for(deductions_rows)$  \small $deductions_rows.item$ & \small $deductions_rows.amount$ \\
+$endfor$
+  \hline
+  \rowcolor{rowB}
+  \multicolumn{1}{r}{\bfseries\small Deductions Total} & \bfseries\small $deductions_total$ \\
+\end{tabularx}
+\arrayrulecolor{black}
+$endif$
+
+$if(notes)$
+\vspace{0.5em}
+\textcolor{medgray}{\footnotesize\bfseries NOTES}\\[2pt]
+{\small $notes$}
+$endif$
+
+$if(payment_info)$
+\vspace{0.5em}
+\noindent\colorbox{paybox}{%
+  \begin{minipage}{\dimexpr\linewidth-2\fboxsep}
+    \vspace{4pt}
+    \textcolor{accent}{\small\bfseries ACH / Wire Information}\\[4pt]
+    {\footnotesize
+    \begin{tabular}[t]{@{} l @{\hspace{1em}} p{0.55\linewidth} @{}}
+    $for(payment_info)$\textbf{$payment_info.key$:} & $payment_info.value$ \\$endfor$
+    \end{tabular}}
+    \vspace{4pt}
+  \end{minipage}%
+}
+$endif$
+
+$body$
+
+\end{document}

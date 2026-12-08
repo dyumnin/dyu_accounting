@@ -19,6 +19,8 @@ Note:
 
 New to this project? See [SETUP.md](SETUP.md) for a step-by-step guide from zero to your first report.
 
+Need to generate a client invoice (not a ledger report)? See [INVOICE.md](INVOICE.md) — `account --invoice` is independent of the ledger/reporting workflow below.
+
 # Installation
 
 ```

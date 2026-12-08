@@ -1,0 +1,25 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.1.1, pluggy-1.6.0 -- /prj/dyumnin_projects/accounting/beancount-scripts/test_venv/bin/python
+cachedir: .pytest_cache
+rootdir: /prj/dyumnin_projects/accounting/beancount-scripts
+configfile: pyproject.toml
+collecting ... collected 16 items
+
+test_reconcile_invoice_v3.py::TestInvoiceRateMetadataRoundTrip::test_invoice_rate_survives_loader_round_trip PASSED [  6%]
+test_reconcile_invoice_v3.py::TestClearUsdArWithStoredRate::test_deposit_less_than_expected_is_a_loss_positive_gain_posting PASSED [ 12%]
+test_reconcile_invoice_v3.py::TestClearUsdArWithStoredRate::test_deposit_more_than_expected_is_a_gain_negative_gain_posting PASSED [ 18%]
+test_reconcile_invoice_v3.py::TestClearUsdArWithStoredRate::test_deposit_exactly_at_expected_rate_is_zero_gain_and_still_balances PASSED [ 25%]
+test_reconcile_invoice_v3.py::TestBacksolvedRateNegativeControl::test_backsolved_rate_reproduces_old_always_zero_bug PASSED [ 31%]
+test_reconcile_invoice_v3.py::TestToleranceFormula::test_formula_is_max_floor_min_cap_pct_times_amount PASSED [ 37%]
+test_reconcile_invoice_v3.py::TestToleranceFormula::test_boundary_exactly_at_floor PASSED [ 43%]
+test_reconcile_invoice_v3.py::TestToleranceFormula::test_boundary_exactly_at_cap PASSED [ 50%]
+test_reconcile_invoice_v3.py::TestToleranceFormula::test_boundary_just_outside_cap PASSED [ 56%]
+test_reconcile_invoice_v3.py::TestDomesticToleranceMatching::test_within_tolerance_shortfall_is_found_and_cleared_to_bank_charges PASSED [ 62%]
+test_reconcile_invoice_v3.py::TestDomesticToleranceMatching::test_beyond_tolerance_shortfall_is_left_unmatched PASSED [ 68%]
+test_reconcile_invoice_v3.py::TestDomesticToleranceMatching::test_shortfall_exactly_at_cap_is_matched PASSED [ 75%]
+test_reconcile_invoice_v3.py::TestDomesticToleranceMatching::test_shortfall_just_outside_cap_is_unmatched PASSED [ 81%]
+test_reconcile_invoice_v3.py::TestDomesticToleranceMatching::test_shortfall_exactly_at_floor_is_matched_on_small_invoice PASSED [ 87%]
+test_reconcile_invoice_v3.py::TestUsdToleranceGatesMatchOnlyFullResidualToExchangeGain::test_full_residual_booked_not_tolerance_trimmed PASSED [ 93%]
+test_reconcile_invoice_v3.py::TestUsdToleranceGatesMatchOnlyFullResidualToExchangeGain::test_shortfall_beyond_tolerance_is_not_matched_for_usd_either PASSED [100%]
+
+============================== 16 passed in 0.54s ==============================

@@ -39,4 +39,4 @@ account = "dyu_accounting:accounting"
 include = ["*"]
 
 [tool.setuptools.package-data]
-dyu_accounting = ["templates/*.tpl"]
+dyu_accounting = ["templates/*.tpl", "invoice/*.latex", "invoice/*.lua", "invoice/*.md.template", "invoice/Makefile"]

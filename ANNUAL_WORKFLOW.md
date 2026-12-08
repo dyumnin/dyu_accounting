@@ -77,3 +77,4 @@ reference (TICKET-004).
 ## See Also
 - GUIDED_MODE.md — full guided import walkthrough
 - CSV_IMPORT.md — per-importer CSV format reference (TICKET-004)
+- INVOICE.md — `account --invoice`, generating client invoices (independent of this import/reporting workflow)
